@@ -33,7 +33,7 @@ export const authController = {
 
   async healthCheck(req: Request, res: Response, next: NextFunction) {
     try {
-      res.status(200).json({ message: "Health check successful" });
+      res.status(200).json({ message: "Health check OK tout fonctionne à merveille" });
     } catch (err) {
       next(err);
     }
