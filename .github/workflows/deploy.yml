@@ -1,0 +1,29 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# un seul déploiement à la fois : un 2eme push attend la fin du 1er au lieu de tourner en parallèle
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Déploiement sur le VPS
+        # version figée : @master peut changer à tout moment (bug ou code malveillant) et ce code a accès aux secrets
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          # connexion par clé : les mdp SSH sont désactivés sur le serveur depuis la phase 1
+          key: ${{ secrets.SSH_KEY }}
+          command_timeout: 15m
+          # si deploy.sh sort en erreur, l'action échoue et le job passe au rouge
+          script: cd "${{ secrets.APP_DIR }}" && bash deploy.sh
