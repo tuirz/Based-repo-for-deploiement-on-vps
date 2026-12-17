@@ -1,19 +1,19 @@
 name: Deploy
 
+# appelé uniquement par pentest.yml, après le succès des tests de pénétration :
+# un test en échec bloque le déploiement. Pas de push ni de workflow_dispatch ici,
+# sinon on pourrait déployer sans passer par les tests.
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-# un seul déploiement à la fois : un 2eme push attend la fin du 1er au lieu de tourner en parallèle
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
+  workflow_call:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # un seul déploiement à la fois : un 2eme push attend la fin du 1er au lieu de tourner en parallèle
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     steps:
       - name: Déploiement sur le VPS
         # version figée : @master peut changer à tout moment (bug ou code malveillant) et ce code a accès aux secrets
